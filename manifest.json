@@ -1,0 +1,15 @@
+{
+  "name": "AP ポンチ絵＆記述暗記帳",
+  "short_name": "APポンチ絵",
+  "description": "応用情報技術者試験（AP）2027年春合格に向けた、ポンチ絵図解＋赤シート記述Q&AフラッシュカードPWA（マルチ端末同期対応）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0095f6",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-192.png?v=1", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png?v=1", "sizes": "512x512", "type": "image/png" }
+  ]
+}

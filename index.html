@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="APポンチ絵">
+  <title>AP ポンチ絵＆記述暗記帳</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=1">
+  <link rel="icon" type="image/png" href="icon-192.png?v=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 超スリム1行ヘッダー（Dynamic Island safe-area最適化） -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-avatar" aria-hidden="true">図</div>
+        <div class="brand-text">
+          <h1 class="brand-title">APポンチ絵</h1>
+          <span class="brand-sub" id="examCountdownSub">A 2/6・B 3/3</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="progress-pill" id="masteredPill">0/14</span>
+        <button type="button" class="sync-pill local" id="syncPillBtn" title="クラウド同期・アクセスキー設定">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncLabel">ローカル</span>
+        </button>
+        <a
+          class="btn-link-ap"
+          id="linkApDashboard"
+          href="https://script.google.com/macros/s/AKfycbxihF2Hqg7iQd9-b48JY0jkpSfyHaY9mzXvziUfvBfRiH1zsELDwlzM8rUdMEAkp4fHDg/exec"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="既存のAP攻略ダッシュボードを開く"
+          aria-label="既存のAP攻略ダッシュボードを開く"
+        >📊</a>
+      </div>
+    </div>
+
+    <!-- 1行クイック絞り込みバー（横スクロール） -->
+    <div class="quick-strip">
+      <div class="quick-strip-inner" id="quickFilterStrip">
+        <button type="button" class="pill-btn active" data-status="all">すべて <span class="pill-cnt" id="cntAll">14</span></button>
+        <button type="button" class="pill-btn pill-review" data-status="review">🚩要復習 <span class="pill-cnt" id="cntReview">0</span></button>
+        <button type="button" class="pill-btn" data-status="unseen">⬜未 <span class="pill-cnt" id="cntUnseen">14</span></button>
+        <button type="button" class="pill-btn pill-done" data-status="mastered">✅定着 <span class="pill-cnt" id="cntMastered">0</span></button>
+        <span class="strip-divider" aria-hidden="true"></span>
+        <span id="chapterFilterRow" class="chapter-inline"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="mainContainer">
+    <!-- モード①：一覧ギャラリー（図解＋赤シートQ&A） -->
+    <section id="galleryView" class="view-section active">
+      <div id="activeFilterNotice" class="active-filter-bar" style="display:none;">
+        <span id="activeFilterText">絞り込み中</span>
+        <button type="button" class="btn-chip-clear" id="btnClearFilterBanner">解除</button>
+      </div>
+      <div id="cardsGrid" class="cards-grid"></div>
+      <div id="galleryEmpty" class="empty-state" style="display:none;">
+        <div class="empty-icon">🔍</div>
+        <p class="empty-title">該当するポンチ絵カードがありません</p>
+        <button type="button" class="btn-primary" id="btnResetFilters">絞り込みをリセット</button>
+      </div>
+    </section>
+
+    <!-- モード②：1分フラッシュカード（iPhone 17 片手1画面完結＋スワイプ対応） -->
+    <section id="flashView" class="view-section">
+      <div class="flash-toolbar">
+        <div class="flash-meta">
+          <span class="flash-counter" id="flashCounter">1 / 14</span>
+          <div class="flash-prog-track"><div class="flash-prog-fill" id="flashProgFill"></div></div>
+        </div>
+        <div class="flash-toolbar-btns">
+          <button type="button" class="btn-outline btn-sm" id="btnFlashShuffle" title="シャッフル">🔀</button>
+          <button type="button" class="btn-outline btn-sm" id="btnFlashResetDeck" title="先頭へ">🔄</button>
+        </div>
+      </div>
+
+      <div id="flashStage" class="flash-stage"></div>
+    </section>
+  </main>
+
+  <!-- フラッシュカード専用：親指ゾーン固定ドック -->
+  <div id="flashDock" class="flash-dock" aria-hidden="true"></div>
+
+  <!-- 親指ゾーン固定ボトムナビゲーション（iPhone 17 ホームバー回避） -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="bnav-btn active" id="btnModeGallery" data-mode="gallery">
+      <span class="bnav-icon">🗂️</span>
+      <span class="bnav-label">一覧</span>
+    </button>
+    <button type="button" class="bnav-btn" id="btnModeFlash" data-mode="flash">
+      <span class="bnav-icon">🃏</span>
+      <span class="bnav-label">1分暗記</span>
+    </button>
+    <button type="button" class="bnav-btn" id="btnOpenFilterSheet">
+      <span class="bnav-icon">🔍</span>
+      <span class="bnav-label">検索・設定</span>
+      <span class="bnav-badge" id="filterActiveDot" style="display:none;"></span>
+    </button>
+  </nav>
+
+  <!-- 下部スライドアップ：検索＆表示設定シート（親指操作向け） -->
+  <div id="filterSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title">🔍 検索・赤シート設定</h2>
+        <button type="button" class="btn-outline btn-sm" id="btnCloseFilterSheet">閉じる</button>
+      </div>
+      <div class="sheet-body">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="キーワード検索（ACID, DMA, HAVING...）"
+            autocomplete="off"
+          >
+        </div>
+        <div class="sheet-actions-grid">
+          <button type="button" class="btn-outline sheet-big-btn" id="btnToggleAllAnswers">
+            🟥 解答を全部開く
+          </button>
+          <button type="button" class="btn-outline sheet-big-btn" id="btnSheetReset">
+            🔄 絞り込み解除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- クラウド同期・アクセスキー設定モーダル -->
+  <div id="syncKeyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">🔄 マルチ端末同期（GAS連携）</h2>
+        <button type="button" class="btn-outline btn-sm" id="btnCloseSyncModal">✕</button>
+      </div>
+      <p class="modal-desc">
+        アクセスキーを保存すると、iPhone・iPad・Mac間で「✅定着 / 🚩要復習」がスプレッドシート（<code>PonchiStatus</code>）と自動同期されます。
+      </p>
+      <div class="sync-status-box" id="syncModalMeta">未接続（ローカル保存のみ）</div>
+      <form id="syncKeyForm" class="sync-form">
+        <label class="sync-label" for="syncKeyInput">アクセスキー（<code>?key=...</code> と同じ値）</label>
+        <input type="password" id="syncKeyInput" class="sync-input" placeholder="アクセスキーを入力" autocomplete="off">
+        <div class="sync-form-btns">
+          <button type="submit" class="btn-primary" style="flex:1;">🔑 保存して同期</button>
+          <button type="button" class="btn-outline" id="btnManualSyncNow">🔄 今すぐ同期</button>
+        </div>
+      </form>
+      <div class="sync-modal-foot">
+        <button type="button" class="btn-text-danger" id="btnClearSyncKey">キーを解除（ローカル専用に戻す）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拡大ライトボックスモーダル（90°横向き回転フルスクリーン対応） -->
+  <div id="lightboxModal" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-bar">
+      <div class="lightbox-title" id="lightboxTitle">図解プレビュー</div>
+      <div class="lightbox-controls">
+        <button type="button" class="lb-btn" id="btnLightboxRotate">🔄 横向き</button>
+        <button type="button" class="lb-btn" id="btnLightboxZoom">🔍 1.8x</button>
+        <button type="button" class="lb-btn lb-close" id="btnLightboxClose">✕</button>
+      </div>
+    </div>
+    <div class="lightbox-variants" id="lightboxVariants"></div>
+    <div class="lightbox-body" id="lightboxBody">
+      <img id="lightboxImg" src="" alt="">
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
